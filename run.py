@@ -2,7 +2,7 @@
 Ping pong attendance - GitHub Actions version (no server needed).
 Runs once an hour (see .github/workflows/pingpong.yml). Each run:
   1. creates / refreshes the pinned board message (next sessions, day + time)
-  2. from 12:00 Stockholm time the day before a session: posts a native, non-anonymous
+  2. from 12:00 Stockholm time two days before a session: posts a native, non-anonymous
      Telegram poll (as a reply to the board) and pins it
   3. closes and unpins polls whose session has started
 Names stay in the Telegram chat history. Only message ids are kept in state.json.
@@ -25,7 +25,8 @@ SESSIONS = {  # Monday=0 ... Sunday=6
 OPTIONS = ["شرکت می‌کنم", "شاید شرکت کنم", "با میهمان شرکت می‌کنم"]
 MONTHS = ["ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت",
           "سپتامبر", "اکتبر", "نوامبر", "دسامبر"]
-POLL_HOUR = 12      # poll is posted the day before, from this hour on
+POLL_DAYS = 2       # poll is posted this many days before the session
+POLL_HOUR = 12      # ... from this hour on
 FOOTER = ""         # e.g. "📍 سالن ... — آدرس"
 STATE_FILE = "state.json"
 
@@ -185,9 +186,10 @@ def main():
                     print(method, "failed:", e)
         post_poll(state, chat, d, now)
     else:
-        tomorrow = (now + timedelta(days=1)).date()
-        if now.hour >= POLL_HOUR and tomorrow.weekday() in SESSIONS:
-            post_poll(state, chat, tomorrow, now)
+        for d, _, start, _ in occurrences(now):
+            opens = datetime.combine(d - timedelta(days=POLL_DAYS), time(POLL_HOUR), tzinfo=TZ)
+            if opens <= now < start:
+                post_poll(state, chat, d, now)
 
     for key, mid in list(state["polls"].items()):
         d = datetime.fromisoformat(key).date()
