@@ -117,12 +117,60 @@ def post_poll(state, chat, d, now):
         print("could not pin poll:", e)
 
 
+def find_group():
+    """The group where an admin sent /anjoman during the last 24 hours."""
+    found, offset = set(), None
+    while True:
+        params = {"allowed_updates": ["message"], "limit": 100}
+        if offset:
+            params["offset"] = offset
+        updates = api("getUpdates", **params)
+        if not updates:
+            break
+        offset = updates[-1]["update_id"] + 1
+        for u in updates:
+            m = u.get("message") or {}
+            words = (m.get("text") or "").split()
+            c = m.get("chat", {})
+            if not words or words[0].split("@")[0].lower() != "/anjoman":
+                continue
+            if c.get("type") not in ("group", "supergroup"):
+                continue
+            if m.get("sender_chat", {}).get("id") != c["id"]:  # not an anonymous admin
+                who = api("getChatMember", chat_id=c["id"], user_id=m["from"]["id"])
+                if who["status"] not in ("creator", "administrator"):
+                    continue
+            found.add(c["id"])
+    if len(found) != 1:
+        sys.exit(f"/anjoman from an admin was found in {len(found)} groups, expected exactly 1")
+    return found.pop()
+
+
+def connect(state, chat):
+    """Move the bot to the group found by find_group()."""
+    new = find_group()
+    if str(new) == str(chat):
+        print("already connected to this group")
+        return chat
+    for mid in state["polls"].values():  # close what is still open in the old group
+        for method in ("stopPoll", "unpinChatMessage"):
+            try:
+                api(method, chat_id=chat, message_id=mid)
+            except RuntimeError as e:
+                print(method, "failed:", e)
+    state.update(chat_id=new, board_id=None, polls={})
+    print("connected to a new group")
+    return new
+
+
 def main():
-    chat = os.environ["CHAT_ID"]
     now = datetime.now(TZ)
     state = {"board_id": None, "polls": {}}
     if os.path.exists(STATE_FILE):
         state.update(json.load(open(STATE_FILE)))
+    chat = state.get("chat_id") or os.environ["CHAT_ID"]
+    if os.environ.get("CONNECT", "").lower() == "true":
+        chat = connect(state, chat)
 
     ensure_board(state, chat, now)
 

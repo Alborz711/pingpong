@@ -9,6 +9,10 @@ on:
         description: "Post the next session's poll right now"
         type: boolean
         default: false
+      connect:
+        description: "Move the bot to the group where an admin sent /anjoman"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,6 +30,7 @@ jobs:
           BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
           FORCE: ${{ inputs.force }}
+          CONNECT: ${{ inputs.connect }}
         run: python3 run.py
       - name: Save state
         run: |
