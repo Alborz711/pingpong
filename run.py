@@ -107,7 +107,7 @@ def post_poll(state, chat, d, now):
     if key in state["polls"]:
         return
     cfg = SESSIONS[d.weekday()]
-    q = f"🏓 پینگ‌پنگ {title(d, cfg, now)}، {times(cfg)} — می‌آیید؟"
+    q = f"🏓 پینگ‌پنگ {title(d, cfg, now)}، {times(cfg)}"
     msg = api("sendPoll", chat_id=chat, question=q, options=OPTIONS, is_anonymous=False,
               allows_multiple_answers=False, reply_to_message_id=state.get("board_id"),
               allow_sending_without_reply=True)
