@@ -22,7 +22,7 @@ SESSIONS = {  # Monday=0 ... Sunday=6
     0: {"name": "دوشنبه", "start": time(16, 0), "end": time(17, 30)},
     3: {"name": "پنجشنبه", "start": time(19, 0), "end": time(21, 0)},
 }
-OPTIONS = ["میایم", "شاید بیایم", "با میهمان میایم"]
+OPTIONS = ["شرکت می‌کنم", "شاید شرکت کنم", "با میهمان شرکت می‌کنم"]
 MONTHS = ["ژانویه", "فوریه", "مارس", "آوریل", "مه", "ژوئن", "ژوئیه", "اوت",
           "سپتامبر", "اکتبر", "نوامبر", "دسامبر"]
 POLL_HOUR = 12      # poll is posted the day before, from this hour on
