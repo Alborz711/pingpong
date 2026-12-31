@@ -19,7 +19,7 @@ from zoneinfo import ZoneInfo
 
 TZ = ZoneInfo("Europe/Stockholm")
 SESSIONS = {  # Monday=0 ... Sunday=6
-    0: {"name": "دوشنبه", "start": time(16, 0), "end": time(17, 30)},
+    0: {"name": "دوشنبه", "start": time(15, 0), "end": time(17, 30)},
     3: {"name": "پنجشنبه", "start": time(19, 0), "end": time(21, 0)},
 }
 OPTIONS = ["شرکت می‌کنم", "شاید شرکت کنم", "با میهمان شرکت می‌کنم"]
@@ -127,7 +127,15 @@ def main():
     ensure_board(state, chat, now)
 
     if os.environ.get("FORCE", "").lower() == "true":
-        post_poll(state, chat, occurrences(now)[0][0], now)
+        d = occurrences(now)[0][0]
+        old = state["polls"].pop(d.isoformat(), None)
+        if old:  # replace the poll already posted for this session
+            for method in ("stopPoll", "unpinChatMessage"):
+                try:
+                    api(method, chat_id=chat, message_id=old)
+                except RuntimeError as e:
+                    print(method, "failed:", e)
+        post_poll(state, chat, d, now)
     else:
         tomorrow = (now + timedelta(days=1)).date()
         if now.hour >= POLL_HOUR and tomorrow.weekday() in SESSIONS:
