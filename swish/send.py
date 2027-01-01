@@ -16,7 +16,8 @@ HERE = Path(__file__).resolve().parent
 API = os.environ.get("TELEGRAM_API", "https://api.telegram.org")
 # This page opens the Swish app by itself. The post is only its link preview: tapping it opens the page
 PAY_URL = "https://alborz711.github.io/anjoman-test1/swish/?k=3"
-TEXT = "\u2800"  # blank: Telegram refuses a message with no text at all
+# Telegram refuses a message without text, so the first of these that it accepts is used (all but the last are blank)
+TEXTS = ["\u3164", "\u2063", "\u17b5", "\u200e\u2061", "·"]
 
 
 def api(method, fields):
@@ -65,8 +66,14 @@ def main():
     chat = target()
     # The card is the link preview of PAY_URL (picture: swish/kart.jpg on the site)
     preview = {"url": PAY_URL, "prefer_large_media": True, "show_above_text": True}
-    msg = api("sendMessage", {"chat_id": chat, "text": TEXT, "parse_mode": "HTML",
-                              "link_preview_options": json.dumps(preview)})
+    for n, text in enumerate(TEXTS):
+        try:
+            msg = api("sendMessage", {"chat_id": chat, "text": text, "link_preview_options": json.dumps(preview)})
+            print("text variant", n)
+            break
+        except SystemExit as e:
+            if "empty" not in str(e).lower() or n == len(TEXTS) - 1:
+                raise
     print("sent")
     if os.environ.get("PIN", "").lower() == "true":
         api("pinChatMessage", {"chat_id": chat, "message_id": msg["message_id"],
