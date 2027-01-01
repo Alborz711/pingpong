@@ -14,13 +14,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 API = os.environ.get("TELEGRAM_API", "https://api.telegram.org")
-# This page opens the Swish app by itself. It is written out in the text instead of put behind a
-# button, because Telegram asks "Open link?" before opening a bot button
-PAY_URL = "https://alborz711.github.io/anjoman-test1/swish/"
-TEXT = ("<b>سهم هموندی (عضویت) انجمن: ۱۲۰ کرون</b>\n"
-        "برای پرداخت با Swish روی این پیوند بزنید:\n"
-        f"{PAY_URL}\n\n"
-        "شمارهٔ Swish انجمن: <code>1230596668</code>")
+# This page opens the Swish app by itself. The post is only its link preview: tapping it opens the page
+PAY_URL = "https://alborz711.github.io/anjoman-test1/swish/?k=3"
+TEXT = "\u2800"  # blank: Telegram refuses a message with no text at all
 
 
 def api(method, fields):
