@@ -1,5 +1,5 @@
 """
-Posts the membership-fee card (120 kr) with a "pay with Swish" button to Telegram.
+Posts the membership-fee card (120 kr) with its Swish payment link to Telegram.
 Started by hand from .github/workflows/swish.yml. Does not touch the ping pong bot's state.
 Env: BOT_TOKEN, CHAT_ID (private test group), TARGET (private | test | group | channel), CHANNEL, PIN
 """
@@ -14,11 +14,12 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 API = os.environ.get("TELEGRAM_API", "https://api.telegram.org")
-# This page opens the Swish app by itself (Telegram buttons only accept web links)
-PAY_URL = "https://alborz711.github.io/anjoman-test1/swish/?k=2"
-BUTTON = "پرداخت ۱۲۰ کرون با Swish"
+# This page opens the Swish app by itself. It is written out in the text instead of put behind a
+# button, because Telegram asks "Open link?" before opening a bot button
+PAY_URL = "https://alborz711.github.io/anjoman-test1/swish/"
 TEXT = ("<b>سهم هموندی (عضویت) انجمن: ۱۲۰ کرون</b>\n"
-        "برای پرداخت، روی دکمهٔ زیر بزنید.\n\n"
+        "برای پرداخت با Swish روی این پیوند بزنید:\n"
+        f"{PAY_URL}\n\n"
         "شمارهٔ Swish انجمن: <code>1230596668</code>")
 
 
@@ -66,12 +67,10 @@ def target():
 
 def main():
     chat = target()
-    keyboard = {"inline_keyboard": [[{"text": BUTTON, "url": PAY_URL}]]}
     # The card is the link preview of PAY_URL (picture: swish/kart.jpg on the site)
     preview = {"url": PAY_URL, "prefer_large_media": True, "show_above_text": True}
     msg = api("sendMessage", {"chat_id": chat, "text": TEXT, "parse_mode": "HTML",
-                              "link_preview_options": json.dumps(preview),
-                              "reply_markup": json.dumps(keyboard)})
+                              "link_preview_options": json.dumps(preview)})
     print("sent")
     if os.environ.get("PIN", "").lower() == "true":
         api("pinChatMessage", {"chat_id": chat, "message_id": msg["message_id"],
