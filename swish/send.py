@@ -1,7 +1,7 @@
 """
 Posts the membership-fee card (120 kr) with a "pay with Swish" button to Telegram.
 Started by hand from .github/workflows/swish.yml. Does not touch the ping pong bot's state.
-Env: BOT_TOKEN, CHAT_ID (private test group), TARGET (test | group | channel), CHANNEL, PIN
+Env: BOT_TOKEN, CHAT_ID (private test group), TARGET (private | test | group | channel), CHANNEL, PIN
 """
 import json
 import os
@@ -40,8 +40,31 @@ def api(method, fields, photo=None):
         sys.exit(f"{method} failed: {json.load(e).get('description')}")
 
 
+def private_chat():
+    """The one person who sent the bot /swish privately during the last 24 hours."""
+    found, offset = set(), None
+    while True:
+        params = {"limit": 100}
+        if offset:
+            params["offset"] = offset
+        updates = api("getUpdates", params)
+        if not updates:
+            break
+        offset = updates[-1]["update_id"] + 1
+        for u in updates:
+            m = u.get("message") or {}
+            words = (m.get("text") or "").split()
+            if words and words[0].split("@")[0].lower() == "/swish" and m["chat"]["type"] == "private":
+                found.add(m["chat"]["id"])
+    if len(found) != 1:
+        sys.exit(f"/swish was sent privately by {len(found)} people, expected exactly 1")
+    return found.pop()
+
+
 def target():
     t = os.environ["TARGET"]
+    if t == "private":
+        return private_chat()
     if t == "test":
         return os.environ["CHAT_ID"]
     if t == "group":

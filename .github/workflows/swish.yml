@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "Where to post: test = private test group, group = the association's group, channel = the channel below"
+        description: "Where to post: private = whoever sent the bot /swish privately, test = old test group, group = the association's group, channel = the channel below"
         type: choice
-        options: [test, group, channel]
-        default: test
+        options: [private, test, group, channel]
+        default: private
       channel:
         description: "Only for channel: its public name, e.g. @anjoman"
         type: string
