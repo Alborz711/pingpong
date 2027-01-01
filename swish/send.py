@@ -1,5 +1,5 @@
 """
-Posts the membership-fee card (120 kr) with its Swish payment link to Telegram.
+Posts the membership-fee card (200 kr) with its Swish payment link to Telegram.
 Started by hand from .github/workflows/swish.yml. Does not touch the ping pong bot's state.
 Env: BOT_TOKEN, CHAT_ID (private test group), TARGET (private | test | group | channel), CHANNEL, PIN
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 API = os.environ.get("TELEGRAM_API", "https://api.telegram.org")
 # This page opens the Swish app by itself. The post is only its link preview: tapping it opens the page
-PAY_URL = "https://alborz711.github.io/anjoman-test1/swish/?k=3"
+PAY_URL = "https://alborz711.github.io/anjoman-test1/swish/?k=200"
 # Telegram refuses a message without text, so the first of these that it accepts is used (all but the last are blank)
 TEXTS = ["\u3164", "\u2063", "\u17b5", "\u200e\u2061", "·"]
 
@@ -64,7 +64,7 @@ def target():
 
 def main():
     chat = target()
-    # The card is the link preview of PAY_URL (picture: swish/kart.jpg on the site)
+    # The card is the link preview of PAY_URL (picture: swish/kart-200.jpg on the site)
     preview = {"url": PAY_URL, "prefer_large_media": True, "show_above_text": True}
     for n, text in enumerate(TEXTS):
         try:
