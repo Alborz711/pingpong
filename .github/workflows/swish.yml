@@ -1,0 +1,35 @@
+name: swish
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Where to post: test = private test group, group = the association's group, channel = the channel below"
+        type: choice
+        options: [test, group, channel]
+        default: test
+      channel:
+        description: "Only for channel: its public name, e.g. @anjoman"
+        type: string
+        default: ""
+      pin:
+        description: "Pin the post"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Send the Swish card
+        env:
+          BOT_TOKEN: ${{ secrets.BOT_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          TARGET: ${{ inputs.target }}
+          CHANNEL: ${{ inputs.channel }}
+          PIN: ${{ inputs.pin }}
+        run: python3 swish/send.py
