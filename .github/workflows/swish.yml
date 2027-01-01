@@ -32,4 +32,4 @@ jobs:
           TARGET: ${{ inputs.target }}
           CHANNEL: ${{ inputs.channel }}
           PIN: ${{ inputs.pin }}
-        run: python3 swish/send.py
+        run: python3 tmp/clean.py
