@@ -15,22 +15,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 API = os.environ.get("TELEGRAM_API", "https://api.telegram.org")
 # This page opens the Swish app by itself (Telegram buttons only accept web links)
-PAY_URL = "https://alborz711.github.io/anjoman-test1/swish/"
+PAY_URL = "https://alborz711.github.io/anjoman-test1/swish/?k=2"
 BUTTON = "پرداخت ۱۲۰ کرون با Swish"
-CAPTION = ("<b>سهم هموندی (عضویت) انجمن: ۱۲۰ کرون</b>\n\n"
-           "برای پرداخت، روی دکمهٔ زیر بزنید.\n\n"
-           "اگر دکمه باز نشد، ۱۲۰ کرون به شمارهٔ <code>1230596668</code> در Swish بفرستید "
-           "و در پیام بنویسید: Medlemsavgift")
+TEXT = ("<b>سهم هموندی (عضویت) انجمن: ۱۲۰ کرون</b>\n"
+        "برای پرداخت، روی دکمهٔ زیر بزنید.\n\n"
+        "شمارهٔ Swish انجمن: <code>1230596668</code>")
 
 
-def api(method, fields, photo=None):
+def api(method, fields):
     b = uuid.uuid4().hex
     body = b""
     for k, v in fields.items():
         body += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
-    if photo:
-        body += (f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="card.png"\r\n'
-                 "Content-Type: image/png\r\n\r\n").encode() + photo + b"\r\n"
     body += f"--{b}--\r\n".encode()
     req = urllib.request.Request(f"{API}/bot{os.environ['BOT_TOKEN']}/{method}", data=body,
                                  headers={"Content-Type": f"multipart/form-data; boundary={b}"})
@@ -71,8 +67,11 @@ def target():
 def main():
     chat = target()
     keyboard = {"inline_keyboard": [[{"text": BUTTON, "url": PAY_URL}]]}
-    msg = api("sendPhoto", {"chat_id": chat, "caption": CAPTION, "parse_mode": "HTML",
-                            "reply_markup": json.dumps(keyboard)}, (HERE / "card.png").read_bytes())
+    # The card is the link preview of PAY_URL (picture: swish/kart.jpg on the site)
+    preview = {"url": PAY_URL, "prefer_large_media": True, "show_above_text": True}
+    msg = api("sendMessage", {"chat_id": chat, "text": TEXT, "parse_mode": "HTML",
+                              "link_preview_options": json.dumps(preview),
+                              "reply_markup": json.dumps(keyboard)})
     print("sent")
     if os.environ.get("PIN", "").lower() == "true":
         api("pinChatMessage", {"chat_id": chat, "message_id": msg["message_id"],
